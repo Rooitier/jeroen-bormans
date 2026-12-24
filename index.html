@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JP Bormans' home page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Home page of Jeroen Peter (JP) Bormans, nuclear physicist at GSI and TU Darmstadt. CV, projects, publications and a tiny experiment you can run yourself.">
+<meta property="og:title" content="JP Bormans' home page">
+<meta property="og:description" content="Nuclear physicist. CV, projects, publications and a tiny experiment you can run yourself.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://rooitier.github.io/jeroen-bormans/preview.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#about">Skip to the content</a>
+
+<header id="top">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <div class="hello">
+    <h1>JP Bormans' home page</h1>
+    <p>Nuclear physicist. I build detectors, simulate them, and work out what the data is really saying.</p>
+    <p class="go"><a class="btn hot" href="Jeroen_Bormans_CV.pdf">Download my CV (PDF)</a> <a class="btn" href="#contact">Get in touch</a></p>
+  </div>
+  <span class="isle">Island of stability</span>
+</header>
+
+<div class="ticker"><p><span>Welcome to my corner of the web!</span><span>PhD thesis submitted, defence on 25 January 2027</span><span>Open to new roles in 2027</span><span>New isomer found in terbium-164: go and measure it yourself below</span></p></div>
+
+<div class="page">
+<nav aria-label="Main">
+  <h2>Menu</h2>
+  <a class="btn" href="#about">About me</a>
+  <a class="btn" href="#lab">The lab</a>
+  <a class="btn" href="#cv">CV</a>
+  <a class="btn" href="#projects">Projects</a>
+  <a class="btn" href="#papers">Papers</a>
+  <a class="btn" href="#fun">Off duty</a>
+  <a class="btn" href="#contact">Contact</a>
+  <div class="counter">
+    <p>Hit counter</p>
+    <output id="odo" aria-label="Detector hits">000000</output>
+    <p><small>Detector hits, not visitors. I'm a physicist.</small></p>
+  </div>
+  <button class="btn" id="plain" aria-pressed="false">In a hurry? Plain version</button>
+</nav>
+
+<main>
+<section id="about">
+  <h2>About me</h2>
+  <div class="in two">
+    <div>
+      <p class="big">Hi, I'm Jeroen Peter, but JP is fine.</p>
+      <p>I'm finishing a PhD in nuclear physics at TU Darmstadt, based at the GSI accelerator laboratory in Germany. We make rare atomic nuclei, stop them in a stack of silicon, and listen for the gamma rays they give off as they settle down.</p>
+      <p>I like the whole chain: assembling the detectors, planning the run, writing the simulation, and fitting the data until I know what it can and can't tell me. Before physics I studied chemistry and polymer science, at Stellenbosch in South Africa.</p>
+      <p>I've submitted my thesis and I'm open to new roles in 2027, in applied research, simulation, scientific machine learning, or modelling and risk.</p>
+    </div>
+    <table class="facts">
+      <caption>Quick facts</caption>
+      <tr><th>Based in</th><td>Darmstadt, Germany</td></tr>
+      <tr><th>Citizen of</th><td>The Netherlands and South Africa</td></tr>
+      <tr><th>Speaks</th><td>English, Afrikaans, Dutch, and intermediate German</td></tr>
+      <tr><th>Codes in</th><td>Python, C++, C, MATLAB</td></tr>
+      <tr><th>Tools</th><td>Geant4, ROOT, SciPy, scikit-learn</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="lab">
+  <h2>The lab: measure a half-life <b class="new">New!</b></h2>
+  <div class="in">
+    <p>An isomer is a nucleus that gets stuck in an excited state for a while before it lets go of a gamma ray. In 2026 we reported a new one in terbium-164, with a half-life of 159&nbsp;±&nbsp;11&nbsp;nanoseconds. Fire the beam and see how close you get.</p>
+    <canvas id="beam" role="img" aria-label="Pixel drawing of the experiment: a beam hits a target, the new nuclei stop in a silicon detector, and gamma-ray detectors around it light up."></canvas>
+    <div class="row">
+      <button class="btn hot" id="f10">Fire 10 ions</button>
+      <button class="btn" id="f100">Fire 100 ions</button>
+      <button class="btn" id="clr">Start over</button>
+    </div>
+    <div class="result">
+      <canvas id="hist" role="img" aria-label="Histogram of decay times in nanoseconds, with the curve expected for a 159 nanosecond half-life."></canvas>
+      <div class="read">
+        <p>Your half-life</p>
+        <p class="lcd"><output id="half">0 ns</output></p>
+        <p id="say"></p>
+      </div>
+    </div>
+    <p><small>This is a toy: decay times are drawn at random using the published half-life, slowed down about four million times, and there is no background. The real thing had plenty. <a href="https://doi.org/10.1140/epja/s10050-026-01950-0">Read the paper</a>.</small></p>
+  </div>
+</section>
+
+<section id="cv">
+  <h2>Curriculum vitae</h2>
+  <div class="in">
+    <p><a class="btn hot" href="Jeroen_Bormans_CV.pdf">Download the PDF</a></p>
+    <h3>Work</h3>
+    <table class="log">
+      <tr><th>Jun 2023 to now</th><td><b>PhD researcher</b>, GSI Helmholtzzentrum für Schwerionenforschung and TU Darmstadt
+        <ul>
+          <li>Took an experiment with a fragmented erbium-170 beam from raw detector data to first-author papers</li>
+          <li>Built a Geant4 model of a hybrid gamma-ray detector array and benchmarked it against measurements</li>
+          <li>Built a Python pipeline that fits physical models to data, with global optimisation and uncertainty propagation</li>
+          <li>Assembled and tested silicon strip and plastic scintillator detectors, and calibrated a fast-timing LaBr₃ array</li>
+          <li>Draft run plans and coordinate experiments across several working groups</li>
+        </ul></td></tr>
+      <tr><th>Jan to May 2023</th><td><b>Research assistant</b>, iThemba LABS, South Africa<br>Offline sorting code for the Tandetron beam line, and detector characterisation.</td></tr>
+      <tr><th>2020 to 2023</th><td><b>Tutor</b>, Teach Me 2<br>Physics, mathematics and chemistry.</td></tr>
+      <tr><th>2019 to 2020</th><td><b>Teaching assistant</b>, Stellenbosch University<br>Introductory mechanics lab, and lectures in Visual Basic.</td></tr>
+    </table>
+    <h3>Education</h3>
+    <table class="log">
+      <tr><th>2023 to now</th><td><b>PhD, Physics</b>, TU Darmstadt<br>Thesis submitted November 2026, defence on 25 January 2027.</td></tr>
+      <tr><th>2021 to 2022</th><td><b>MSc, Physics</b>, Stellenbosch University</td></tr>
+      <tr><th>2020</th><td><b>Honours, Nuclear Physics</b>, Stellenbosch University</td></tr>
+      <tr><th>2017 to 2019</th><td><b>BSc, Chemistry and Polymer Science</b>, Stellenbosch University</td></tr>
+    </table>
+    <h3>Skills</h3>
+    <table class="log">
+      <tr><th>Python</th><td>NumPy, SciPy, pandas, scikit-learn, some TensorFlow. Modelling, fitting and data analysis.</td></tr>
+      <tr><th>C and C++</th><td>Geant4 simulation, CERN ROOT, calibration and analysis code.</td></tr>
+      <tr><th>Detectors</th><td>Germanium, LaBr₃, silicon strip, SiPM and plastic scintillators, plus data acquisition.</td></tr>
+      <tr><th>Everyday</th><td>Linux, Git, LaTeX, MATLAB.</td></tr>
+    </table>
+    <h3>Prizes</h3>
+    <ul>
+      <li>First place, Standard Bank Lab Hackathon, 2022</li>
+      <li>First place, South African Mathematics Modelling Competition, 2018</li>
+    </ul>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>Things I've built</h2>
+  <div class="in tiles">
+    <article><h3><a href="https://rooitier.github.io/nuclear-rfr-predictor-app/">Nuclear parameter predictor</a></h3><p>Type in a nucleus and random forests predict its mean resonance spacing and average radiative width, with an uncertainty. Grew out of my MSc. <a href="https://github.com/Rooitier/masters">See the MSc code</a>.</p></article>
+    <article><h3><a href="https://git.gsi.de/ksp/degas-aida-simulation">Gamma-ray array in Geant4</a></h3><p>A simulation of the decay spectroscopy setup at GSI, checked against its measured efficiency, thresholds and dead time.</p></article>
+    <article><h3><a href="https://git.gsi.de/ksp/c4Root">c4Root</a></h3><p>The analysis software our group uses for decay spectroscopy experiments. I develop it, use it and help others use it.</p></article>
+    <article><h3><a href="https://github.com/Rooitier/tenseandslow">Tense and Slow</a></h3><p>Our winning 2022 hackathon entry, on restaurant orders, weather and holidays. There is a T. rex in the readme.</p></article>
+    <article><h3><a href="https://github.com/Rooitier/honours-proj">Target thickness tool</a></h3><p>Works out how thick a metal foil is from two X-ray spectra. Written in Python for my honours project.</p></article>
+    <article><h3><a href="https://github.com/Rooitier/mol-dyn">Molecular dynamics</a></h3><p>Particles bouncing around under a Lennard-Jones potential, in plain C. From my bachelor's days.</p></article>
+  </div>
+</section>
+
+<section id="papers">
+  <h2>Papers and talks</h2>
+  <div class="in">
+    <h3>First author</h3>
+    <ul class="pubs">
+      <li><a href="https://doi.org/10.1140/epja/s10050-026-01950-0">Identification of a nanosecond isomer of ¹⁶⁴Tb</a><br>Eur. Phys. J. A 62, 187 (2026)</li>
+      <li><a href="https://doi.org/10.1051/epjconf/202637801027">Isomeric decay of ¹⁵⁷Sm populated via novel fragmentation of a ¹⁷⁰Er beam</a><br>EPJ Web of Conferences 378, 01027 (2026)</li>
+      <li><a href="https://doi.org/10.1088/1742-6596/2586/1/012156">Systematics of mean resonance spacing and average radiative width from random forest regression</a><br>J. Phys.: Conf. Ser. 2586, 012156 (2023)</li>
+    </ul>
+    <h3>Co-author</h3>
+    <ul class="pubs">
+      <li><a href="https://doi.org/10.1103/lsp5-qntn">Direct mass measurement of ⁹¹Rh and ⁸⁹Ru and mid-shell trend of the one-proton separation energies for N=Z+1 nuclei</a><br>Phys. Rev. C 114, 034311 (2026)</li>
+      <li><a href="https://arxiv.org/abs/2607.10894">Precision masses of neutron-rich platinum and gold nuclei reveal enhanced N=126 shell strength below doubly-magic ²⁰⁸Pb</a><br>Preprint, arXiv:2607.10894 (2026)</li>
+      <li><a href="https://arxiv.org/abs/2508.09938">Machine Learning Power Week 2023: Clustering in Hadronic Calorimeters</a><br>Preprint, arXiv:2508.09938 (2025)</li>
+    </ul>
+    <h3>Talks</h3>
+    <ul class="pubs">
+      <li><a href="https://indico.ifj.edu.pl/event/1430/contributions/5911/">New K-isomers of the neutron-rich rare-earth nuclei</a><br>Zakopane Conference on Nuclear Physics, Poland, September 2026</li>
+      <li><a href="https://indico.ibs.re.kr/event/701/contributions/6866/">Isomeric decay of ¹⁵⁷Sm populated via novel fragmentation of ¹⁷⁰Er</a><br>International Nuclear Physics Conference, Daejeon, South Korea, May 2025</li>
+    </ul>
+    <p>The full, current list is on <a href="https://orcid.org/0000-0001-8546-5525">my ORCID page</a>.</p>
+  </div>
+</section>
+
+<section id="fun">
+  <h2>Off duty</h2>
+  <div class="in two">
+    <div>
+      <p class="big">Why is there a ship on a physics page?</p>
+      <p>In high school I joined School at Sea and lived on board a ship with a lot of other students. It taught me early on how groups work and what it takes to lead one.</p>
+      <p>I still like sailing, along with rugby, football and volleyball.</p>
+    </div>
+    <div>
+      <p class="big">And the island?</p>
+      <p>Physicists draw all known nuclei as a map. The stable ones form a narrow strip, and theory predicts an "island of stability" of superheavy nuclei beyond it, across a sea of nuclei that fall apart too soon. It seemed like a good place to sail to.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <div class="in">
+    <p class="big">Send me an email: <a id="mail">jeroen [at] bormans.co.za</a></p>
+    <p>A job, a question about gamma rays, or a comment on the pixel art are all welcome.</p>
+    <p class="row"><a class="btn" href="https://www.linkedin.com/in/jeroenpbormans/">LinkedIn</a> <a class="btn" href="https://github.com/Rooitier">GitHub</a> <a class="btn" href="https://orcid.org/0000-0001-8546-5525">ORCID</a></p>
+  </div>
+</section>
+</main>
+</div>
+
+<footer>
+  <ul>
+    <li class="b1">Best viewed with <b>your eyes</b></li>
+    <li class="b2"><b>No cookies</b> no trackers</li>
+    <li class="b3">Y2K <b>compliant</b></li>
+    <li class="b4">Any browser <b>any size</b></li>
+  </ul>
+  <p>© 2026 Jeroen Peter Bormans. <a href="#top">Back to top</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

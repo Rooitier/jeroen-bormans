@@ -18,17 +18,20 @@ $('plain').onclick = () => { setPlain(!document.body.classList.contains('plain')
 try { if (localStorage.getItem('plain')) setPlain(true); } catch {}
 
 // ---------- header: a tall ship heading for the island of stability ----------
-const sea = $('sea'), sc = sea.getContext('2d');
-let W, H, stars;
+const sea = $('sea'), deep = $('deep');
+let sc = sea.getContext('2d');              // the canvas px() paints on
+let W, H, D, stars;                         // D: how much of the header is under water
 const px = (c, x, y, w, h) => { sc.fillStyle = c; sc.fillRect(Math.round(x), Math.round(y), w, h); };
 
 const sizeSea = () => {
   const s = sea.clientWidth > 700 ? 3 : 2;
   W = sea.width = Math.ceil(sea.clientWidth / s);
   H = sea.height = Math.ceil(sea.clientHeight / s);
+  D = Math.round(120 / s);
+  deep.width = W; deep.height = Math.ceil(deep.clientHeight / s);
   let r = 7;
   const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
-  stars = Array.from({ length: W / 5 | 0 }, () => [rnd() * W | 0, rnd() * H * .36 | 0, rnd()]);
+  stars = Array.from({ length: W / 5 | 0 }, () => [rnd() * W | 0, rnd() * (H - D) * .36 | 0, rnd()]);
 };
 
 const sail = (x, y, w, h) => {              // a square sail, lit from the right
@@ -63,10 +66,13 @@ const ship = (x, y) => {
   ['#c8102e', '#fff', '#21468b'].forEach((c, i) => px(c, x - 14, y - 24 + i * 2, 10, 2));
 };
 const island = (x, y) => {                  // built from chart-of-nuclides squares
-  const cols = [3, 5, 6, 8, 9, 9, 7, 6, 4, 2], pal = ['#ff8fb1', '#6fb7ff', '#ffe066', '#2a2350'];
+  const cols = [3, 5, 6, 8, 9, 9, 7, 6, 4, 2], red = '#ff8fb1', blue = '#6fb7ff', yellow = '#ffe066';
+  // Like the real chart: mostly red on the proton-rich side, blue on the neutron-rich side, yellow mixed in.
+  const mix = ['ryrrbyrry', 'rrybryrrb', 'yrrybrryr', 'rbyryrbyr', 'byrbyyrbb', 'yrbybbyrb', 'bybrbybby', 'bbyrbbybr', 'ybbrybbyb', 'bbybbrybb'];
+  const pal = { r: red, b: blue, y: yellow };
   const n = W < 260 ? 6 : 8;
   cols.forEach((h, i) => { for (let j = 0; j < h; j++) {
-    const c = j >= h - 2 && i > 2 && i < 7 ? pal[3] : pal[(i * 2 + j * 3) % 3];
+    const c = j >= h - 2 && i > 2 && i < 7 ? '#2a2350' : pal[mix[i][j]];
     px('#1b2450', x + i * n, y - (j + 1) * n, n, n);
     px(c, x + i * n, y - (j + 1) * n, n - 1, n - 1);
     px('#ffffff55', x + i * n, y - (j + 1) * n, n - 1, 1);
@@ -77,8 +83,47 @@ const island = (x, y) => {                  // built from chart-of-nuclides squa
     px(dy ? '#1f8a5b' : '#35b56f', tx + 3 + dx * i, ty - 17 + (dy ? i * .8 : i * i * .06 - 2), 2, 2);
 };
 
+// ---------- sea life: each letter is one pixel, all drawn facing right ----------
+const life = {
+  fish: [{ o: '#ff8a3c', w: '#fff4d6', k: '#16163a', d: '#c9541a' }, [
+    '....ooo....', 'o..owooow..', 'oo.owooowo.', 'ooooowooowko', 'oo.owooowoo.', 'o..dwoodw..', '....ddd....']],
+  tang: [{ o: '#ffd21f', d: '#c99400', k: '#16163a', w: '#fff' }, [
+    '.....ooo...', 'o..ooooooo.', 'oo.ooooooko', '.oooooooooo', 'oo.oooooood', 'o..ddddddd.', '.....ddd...']],
+  small: [{ o: '#bff2ee', k: '#16163a' }, ['o.ooo.', '.ooooko', 'o.ooo.']],
+  octo: [{ o: '#ff7fb0', d: '#c23a78', w: '#fff', k: '#16163a' }, [
+    '....ooooo....', '..ooooooooo..', '..ooooooooo..', '.ooowkoowkoo.', '.ooowkoowkoo.', '.ooooooooooo.', '..ooooooooo..', '..ododododo..'],
+    [['.oo.oo.oo.oo.', 'od.od...do.do', 'o..o.....o..o', '.o..o...o..o.'], ['..oo.o.o.oo..', '..od.o.o.do..', '...o.o.o.o...', '..o..o.o..o..']]],
+  jelly: [{ o: '#cfb8ff', d: '#9a7be0', w: '#fff' }, ['...oooo...', '.oowooooo.', 'oowooooooo', 'oooooooooo', 'dodododood'],
+    [['.d..d..d..', '.d..d..d..', '..d..d..d.', '..d..d..d.'], ['..d..d..d.', '..d..d..d.', '.d..d..d..', '.d..d..d..']]],
+  turtle: [{ g: '#5fd08a', s: '#2f8f5b', d: '#1f6a42', k: '#16163a' }, [
+    '.....ssss......', '...ssdssdss....', '..ssdssdssds.gg', '.gsssdssdsssggkg', 'ggggggggggggggg.'],
+    [['...gg....gg....', '..gg.....gg....'], ['....gg....gg...', '.....gg....gg..']]],
+};
+const animal = (kind, x, y, right, t) => {
+  const [pal, body, legs] = life[kind], rows = legs ? body.concat(legs[(t * 2.5 | 0) % 2]) : body;
+  const w = Math.max(...rows.map(r => r.length));
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (pal[r[i]]) px(pal[r[i]], x + (right ? i : w - 1 - i), y + j, 1, 1); });
+};
+// kind, start (0 to 1), depth (0 to 1), speed in pixels a second (minus swims left)
+const swim = (list, top, h, t) => {
+  for (const [kind, at, depth, v] of list) {
+    const span = W + 60, pulse = kind === 'octo' ? Math.sin(t * 2) * 4 : 0;
+    const x = (((at * span + v * t + pulse) % span) + span) % span - 30;
+    const y = top + depth * h + Math.sin(t * .9 + at * 20) * 2;
+    animal(kind, x, y, v > 0, t + at * 7);
+    if (kind === 'small') for (const [a, b] of [[-9, 3], [-7, -4], [-16, 0]]) animal(kind, x + (v > 0 ? a : -a), y + b, v > 0, t);
+  }
+};
+const bubbles = (n, top, h, t) => {
+  for (let i = 0; i < n; i++) {
+    const p = (t * .12 + i * .37) % 1;
+    px('#a9e6e6', (i * 97 + 31) % W + Math.sin(t * 2 + i) * 2, top + h * (1 - p), i % 3 ? 1 : 2, i % 3 ? 1 : 2);
+  }
+};
+
 const drawSea = t => {
-  const hz = Math.round(H * .74);
+  sc = sea.getContext('2d');
+  const hz = Math.round((H - D) * .74), floor = H - D;
   const bands = ['#1b2a78', '#22388c', '#2b4b9f', '#3059aa', '#3a66b3', '#4a78bd', '#6b9acb', '#b9cbd0', '#f6d79a', '#ffc36b'];
   const bh = hz / bands.length;
   bands.forEach((c, i) => {
@@ -89,26 +134,62 @@ const drawSea = t => {
   const sx = Math.round(W * .76), R = W < 260 ? 18 : 26;
   for (let i = -R; i < 0; i++) { const w = Math.round(Math.sqrt(R * R - i * i)); px('#fff0b0', sx - w, hz + i, w * 2, 1); }
   island(W < 260 ? W - 70 : W * .985 - 80, hz + 2);
-  px('#1f8f9c', 0, hz, W, H - hz);
-  for (let y = hz; y < H; y++) if ((y - hz) % 4 === 0) {
-    const d = (y - hz) / (H - hz), off = t * (4 + d * 14);
+  px('#1f8f9c', 0, hz, W, floor - hz);
+  for (let y = hz; y < floor; y++) if ((y - hz) % 4 === 0) {
+    const d = (y - hz) / (floor - hz), off = t * (4 + d * 14);
     for (let x = -20; x < W; x += 13 + d * 16) {
       const X = x + (off + y * 7) % (13 + d * 16);
       px(d < .3 ? '#7fd0c8' : d < .7 ? '#4db3b5' : '#0f6f80', X, y, 4 + d * 8, 1);
     }
   }
   for (let y = hz; y < hz + 14; y += 2) px('#ffe6a0', sx - 14 + Math.sin(y * 3 + t * 2) * 6, y, 20, 1);
-  const bx = W < 260 ? W * .1 : W * .53, bob = Math.round(Math.sin(t * 1.1) * 1.5), by = hz + (H - hz) * .42 + bob;
+  const bx = W < 260 ? W * .1 : W * .53, bob = Math.round(Math.sin(t * 1.1) * 1.5), by = hz + (floor - hz) * .42 + bob;
   ship(bx, by);
   const wl = by + 7;
   for (let x = bx - 8; x < bx + 72; x += 7) px('#d8f5ee', x + Math.sin(t * 2 + x) * 2, wl + (x % 2 ? 1 : 0), 5, 1);
   px('#17808f', bx - 4, wl + 1, 70, 3);
+  ['#14788a', '#11697f', '#0f5a74', '#0d4c69'].forEach((c, i) => {      // under water
+    const y = floor + i * D / 4;
+    px(c, 0, y, W, Math.ceil(D / 4) + 1);
+    for (let x = 0; x < W; x += 2) px(c, x, y - 1 - (i ? 0 : Math.round(1 + Math.sin(x / 9 + t))), 2, i ? (x % 4 ? 1 : 0) : 3);
+  });
+  bubbles(W / 22 | 0, floor + 2, D - 4, t);
+  swim(W < 260 ? [['fish', .1, .1, 9], ['octo', .75, .5, -6], ['small', .45, .7, 14], ['tang', .55, .2, -8]]
+    : [['fish', .08, .15, 11], ['turtle', .3, .5, 6], ['octo', .62, .36, -7], ['small', .45, .2, 17], ['tang', .85, .55, -10], ['jelly', .17, .5, 2], ['fish', .95, .1, -9]], floor + 2, D - 8, t);
 };
-sizeSea(); drawSea(0);
+
+// ---------- the sea floor, just above the footer ----------
+const drawDeep = t => {
+  sc = deep.getContext('2d');
+  const h = deep.height, bands = ['#0b6f7c', '#0b6176', '#0c526d', '#0d4363', '#0f3558'];
+  sc.clearRect(0, 0, W, h);
+  bands.forEach((c, i) => {
+    const y = 4 + i * h / 5;
+    px(c, 0, y, W, h);
+    for (let x = 0; x < W; x += 4) px(c, x, y - 1, 2, 1);
+  });
+  bubbles(W / 18 | 0, 6, h - 22, t);
+  swim(W < 260 ? [['tang', .2, .12, 8], ['turtle', .7, .3, -5], ['small', .5, .05, 13], ['octo', .4, .5, 5]]
+    : [['turtle', .15, .1, 7], ['small', .5, .1, -16], ['jelly', .38, .2, 2], ['fish', .7, .35, 10], ['octo', .55, .5, 6], ['tang', .28, .5, -9], ['small', .9, .55, 14], ['jelly', .82, .05, -2]], 6, h - 26, t);
+  for (let x = 0; x < W; x += 2) {                                     // sand
+    const s = Math.round(9 + Math.sin(x / 23) * 2 + Math.sin(x / 7) * 1);
+    px('#f0d48f', x, h - s, 2, s); px('#fff0b8', x, h - s, 2, 1);
+    if (x % 14 === 0) px('#c9a55e', x, h - 4 + x % 3, 2, 1);
+  }
+  for (let k = 12; k < W; k += 41) for (let i = 0; i < 12 + k % 9; i++)  // seaweed
+    px(i % 3 ? '#35b56f' : '#1f8a5b', k + Math.sin(i / 3 + t * 1.3 + k) * 2, h - 8 - i, 2, 1);
+  for (let k = 30; k < W; k += 97) {                                   // coral
+    for (const [a, b, c, d] of [[0, 0, 2, 12], [-4, 5, 2, 5], [-4, 4, 5, 2], [4, 7, 2, 4], [2, 3, 4, 2]]) px('#ff6b6b', k + a, h - 8 - b - d, c, d);
+  }
+};
+sizeSea(); drawSea(0); drawDeep(0);
 let ow = innerWidth;
-addEventListener('resize', () => { if (innerWidth !== ow) { ow = innerWidth; sizeSea(); drawSea(0); } });
+addEventListener('resize', () => { if (innerWidth !== ow) { ow = innerWidth; sizeSea(); drawSea(0); drawDeep(0); } });
 setInterval(() => {
-  if (!still.matches && !document.hidden && scrollY < 560 && !document.body.classList.contains('plain')) drawSea(performance.now() / 1000);
+  if (still.matches || document.hidden || document.body.classList.contains('plain')) return;
+  const t = performance.now() / 1000;
+  if (sea.getBoundingClientRect().bottom > 0) drawSea(t);
+  if (deep.getBoundingClientRect().top < innerHeight) drawDeep(t);
 }, 110);
 
 // ---------- the lab: toy measurement of the 164Tb isomer ----------

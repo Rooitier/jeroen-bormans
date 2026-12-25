@@ -22,13 +22,13 @@ small{font-size:13px;line-height:1.5}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:9;background:#fff;padding:8px}
 
 /* header */
-header{position:relative;height:clamp(420px,42vw,500px);background:#1b2a78;overflow:hidden}
+header{position:relative;height:calc(clamp(420px,42vw,500px) + 120px);background:#1b2a78;overflow:hidden}
 #sea{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .hello{position:relative;width:min(1180px,100% - 32px);margin:auto;padding-top:clamp(22px,3.4vw,46px);color:#fff}
 .hello h1{font-size:clamp(27px,3.7vw,46px);line-height:1.3;color:var(--sun);text-shadow:3px 3px 0 #0c1247;max-width:13ch}
 .hello p{max-width:25em;margin-top:12px;text-shadow:1px 1px 0 #0c1247}
 .go{display:flex;flex-wrap:wrap;gap:10px}
-.isle{position:absolute;right:max(16px,3vw);bottom:8px;font:20px/1 VT323,monospace;color:#fff;background:#0c1247;padding:4px 8px}
+.isle{position:absolute;right:max(16px,3vw);bottom:132px;font:20px/1 VT323,monospace;color:#fff;background:#0c1247;padding:4px 8px}
 
 /* ticker */
 .ticker{background:#0c1247;color:var(--sun);font:22px/1 VT323,monospace;overflow:hidden;white-space:nowrap;border-block:3px solid var(--sun)}
@@ -36,6 +36,8 @@ header{position:relative;height:clamp(420px,42vw,500px);background:#1b2a78;overf
 .ticker:hover p{animation-play-state:paused}
 .ticker span+span::before{content:"★";margin:0 18px;color:#ff7fb0}
 @keyframes run{to{transform:translateX(-100%)}}
+
+#deep{display:block;width:100%;height:270px;margin-top:-10px;image-rendering:pixelated}
 
 /* layout */
 .page{width:min(1180px,100% - 32px);margin:24px auto;display:grid;grid-template-columns:208px minmax(0,1fr);gap:24px;align-items:start}
@@ -98,7 +100,7 @@ footer a,footer a:visited{color:var(--sun)}
 @media(max-width:560px){
   .page{width:calc(100% - 20px);margin-top:14px}
   nav{grid-template-columns:repeat(2,minmax(0,1fr))}
-  header{height:530px}.tiles{grid-template-columns:minmax(0,1fr)}
+  header{height:630px}.tiles{grid-template-columns:minmax(0,1fr)}
   .log tr{display:grid;margin-bottom:3px}.log tbody{display:block}.log th,.log td{width:auto}.log th{padding-block:4px}
   footer li{width:calc(50% - 5px)}#beam{height:210px}
 }
@@ -110,7 +112,7 @@ footer a,footer a:visited{color:var(--sun)}
 /* plain version: same content, no decoration */
 .plain{background:#fff;color:#111}
 .plain *{font-family:Arial,Helvetica,sans-serif!important;box-shadow:none!important;text-shadow:none!important}
-.plain :is(#sea,.isle,.ticker,#lab,.counter,.new,#fun,footer ul,nav>h2){display:none}
+.plain :is(#sea,#deep,.isle,.ticker,#lab,.counter,.new,#fun,footer ul,nav>h2){display:none}
 .plain :is(header,nav,section,.in,table,th,td,caption,article,footer,section>h2){background:none;color:#111}
 .plain :is(header){height:auto}.plain .hello h1{color:#111;font-size:36px;max-width:none}.plain .hello{color:#111;width:min(820px,100% - 32px)}
 .plain .hello p{max-width:none}
@@ -120,4 +122,4 @@ footer a,footer a:visited{color:var(--sun)}
 .plain main{gap:12px}.plain section{padding:0;border-top:1px solid #999}.plain .in{padding:8px 0 16px}
 .plain section>h2{padding:12px 0 0;font-size:22px}.plain h3{color:#111;font-size:17px}.plain article{border:0;padding:0}
 .plain :is(th,td){padding:4px 8px 4px 0}.plain .big{font-size:17px}.plain :is(footer a,footer a:visited){color:#1a1ad6}
-@media print{nav,.ticker,#lab,#fun,#sea,.isle,.go,footer{display:none!important}header{height:auto;background:none}.hello *{color:#000!important;text-shadow:none!important}.page{display:block}body{background:none}}
+@media print{nav,.ticker,#lab,#fun,#sea,#deep,.isle,.go,footer{display:none!important}header{height:auto;background:none}.hello *{color:#000!important;text-shadow:none!important}.page{display:block}body{background:none}}

@@ -99,6 +99,10 @@ const life = {
     '.....ssss......', '...ssdssdss....', '..ssdssdssds.gg', '.gsssdssdsssggkg', 'ggggggggggggggg.'],
     [['...gg....gg....', '..gg.....gg....'], ['....gg....gg...', '.....gg....gg..']]],
 };
+const pineapple = [{ g: '#35b56f', d: '#1f8a5b', o: '#ffb52e', l: '#ffd96b', b: '#c9741a' }, [
+  '......g.......', '..g...gg..g...', '..gg..gd.gg...', '...gg.gdgg..g.', 'gg..ggddg..gg.', '.ggg.gddg.gg..', '...gggddggg...', '.....gddg.....',
+  '....llooob....', '..llobooboob..', '.lobooobooobb.', '.loobobooobob.', 'lloooboooboobb', 'loboobobooobob', 'lobooboobobobb', 'loobobooobooob',
+  'llooboooboobbb', 'loboobobooobob', '.obooobooobbb.', '.loobobooobob.', '..obooobobbb..', '...oobooobb...', '....bbbbbb....']];
 const animal = (kind, x, y, right, t) => {
   const [pal, body, legs] = life[kind], rows = legs ? body.concat(legs[(t * 2.5 | 0) % 2]) : body;
   const w = Math.max(...rows.map(r => r.length));
@@ -176,9 +180,12 @@ const drawDeep = t => {
     px('#f0d48f', x, h - s, 2, s); px('#fff0b8', x, h - s, 2, 1);
     if (x % 14 === 0) px('#c9a55e', x, h - 4 + x % 3, 2, 1);
   }
-  for (let k = 12; k < W; k += 41) for (let i = 0; i < 12 + k % 9; i++)  // seaweed
+  const pine = Math.round(W * .66);                                    // just the one
+  const free = k => Math.abs(k - pine - 7) > 22;
+  for (let k = 12; k < W; k += 41) if (free(k)) for (let i = 0; i < 12 + k % 9; i++)  // seaweed
     px(i % 3 ? '#35b56f' : '#1f8a5b', k + Math.sin(i / 3 + t * 1.3 + k) * 2, h - 8 - i, 2, 1);
-  for (let k = 30; k < W; k += 97) {                                   // coral
+  pineapple[1].forEach((r, y) => { for (let i = 0; i < r.length; i++) if (pineapple[0][r[i]]) px(pineapple[0][r[i]], pine + i, h - 29 + y, 1, 1); });
+  for (let k = 30; k < W; k += 97) if (free(k)) {                      // coral
     for (const [a, b, c, d] of [[0, 0, 2, 12], [-4, 5, 2, 5], [-4, 4, 5, 2], [4, 7, 2, 4], [2, 3, 4, 2]]) px('#ff6b6b', k + a, h - 8 - b - d, c, d);
   }
 };

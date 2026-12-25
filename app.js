@@ -200,10 +200,10 @@ setInterval(() => {
 }, 110);
 
 // ---------- the lab: toy measurement of the 164Tb isomer ----------
-const HALF = 159, TAU = HALF / Math.LN2, SLOW = 4;   // 1 ns is shown as 4 ms
+const HALF = 159, TAU = HALF / Math.LN2, SLOW = 4, FLY = 1100;   // 1 ns is shown as 4 ms; the flight takes FLY ms
 const beam = $('beam'), hist = $('hist');
 const draw = () => -TAU * Math.log(1 - Math.random());
-let times = [], hits = 0, ions = [], flash = Array(8).fill(0), raf = 0;
+let times = [], hits = 0, ions = [], flash = Array(8).fill(-1e9), raf = 0;
 
 const fit = (c, el) => {                    // crisp canvas at the size it is shown
   const d = devicePixelRatio || 1, w = el.clientWidth, h = el.clientHeight;
@@ -256,12 +256,21 @@ const drawBeam = now => {
   const c = beam.getContext('2d'), [w, h] = fit(c, beam);
   if (!w) return;
   const S = w > 520 ? 4 : 3, P = (col, x, y, a, b) => { c.fillStyle = col; c.fillRect(Math.round(x / S) * S, Math.round(y / S) * S, a * S, b * S); };
-  const my = h * .5, cx = w - Math.min(w * .27, 150), rad = Math.min(h * .36, w * .2), tx = w * .2, mx = w * .4;
+  const my = h * .5, cx = w - Math.min(w * .27, 150), rad = Math.min(h * .36, w * .2), tx = w * .09;
   c.fillStyle = '#0c1247'; c.fillRect(0, 0, w, h);
   for (let x = 0; x < w; x += S * 8) for (let y = 0; y < h; y += S * 8) P('#17206b', x, y, 1, 1);
-  P('#5a6bb0', 0, my - S * 3, (cx - 6 * S) / S, 6); P('#222d7d', 0, my - S * 2, (cx - 6 * S) / S, 4);   // beam pipe
+  // The separator: magnets from m0 to m1, then slits at sx that catch what was bent away.
+  const wide = w > 520, len = wide ? 14 : 10, m0 = w * (wide ? .21 : .17), m1 = m0 + len * S, sx = w * .41, reach = h * (wide ? .3 : .22);
+  const bent = (x, k) => x < m0 ? 0 : x < m1 ? 3.5 * S * k * ((x - m0) / (m1 - m0)) ** 2     // curves inside the magnets
+    : 3.5 * S * k + (reach - 3.5 * S) * k * (x - m1) / (sx - m1);                            // then flies straight
+  for (let x = m1; x < sx; x += S) { const y = bent(x, 1) + 3 * S; P('#5a6bb0', x, my - y - S, 1, 2 * y / S + 2); P('#222d7d', x, my - y, 1, 2 * y / S); }
+  P('#5a6bb0', 0, my - S * 3, m1 / S, 6); P('#222d7d', 0, my - S * 2, m1 / S, 4);                        // beam pipe
+  P('#5a6bb0', sx, my - S * 3, (cx - 6 * S - sx) / S, 6); P('#222d7d', sx, my - S * 2, (cx - 6 * S - sx) / S, 4);
+  for (let x = m0; x < sx - S; x += S * 3) for (const s of [-1, 1]) P('#4a58a8', x, my + s * bent(x, .75), 1, 1);
   P('#ffd21f', tx - S * 2, my - S * 8, 3, 16); P('#a87b00', tx + S, my - S * 8, 1, 16);                 // target
-  for (const y of [my - S * 11, my + S * 4]) { P('#e0246e', mx - S * 7, y, 14, 7); P('#ff7fb0', mx - S * 7, y, 14, 1); P('#97104a', mx - S * 7, y + S * 6, 14, 1); }  // magnet
+  for (const y of [my - S * 12, my + S * 5]) { P('#e0246e', m0, y, len, 7); P('#ff7fb0', m0, y, len, 1); P('#97104a', m0, y + S * 6, len, 1); }  // magnets
+  const sh = reach / S + 1;
+  for (const y of [my - S * 3 - sh * S, my + S * 3]) { P('#cfcdd6', sx, y, 3, sh); P('#77748a', sx + 2 * S, y, 1, sh); }  // slits
   const det = flash.map((f, i) => { const a = (i + .5) / 8 * Math.PI * 2; return [cx + Math.cos(a) * rad, my + Math.sin(a) * rad]; });
   det.forEach(([x, y], i) => {
     const on = now - flash[i] < 260;
@@ -273,15 +282,23 @@ const drawBeam = now => {
   for (const i of ions) {
     const a = now - i.t0;
     if (a < 0) { alive = true; continue; }
-    if (a < 650) { alive = true; const x = a / 650 * cx, y = my + i.dy * (x > tx ? S : 0) * (1 - x / cx); P(x < tx ? '#ff7fb0' : '#ffd21f', x, y, 2, 2); }
-    else if (a < 650 + i.t * SLOW) { alive = true; P('#ffd21f', cx + i.dx * S, my + i.dy * S, 1, 1); }
+    const far = a / FLY * cx;
+    if (far > tx) for (const u of i.junk) {       // unwanted fragments, made in the target with the good one
+      const x = Math.min(far * u.v, sx - S), y = my + u.s * bent(x, u.k) + u.dy * S * (x < m0 ? 1 : 0);
+      if (x < sx - S) { alive = true; P(u.c, x, y, 2, 2); }
+      else { u.hit ??= now; if (now - u.hit < 160) { alive = true; P('#fff', x - S, y - S, 2, 3); } }
+    }
+    if (a < FLY) { alive = true; const x = far, y = my + i.dy * (x > tx ? S * .35 : 0) * (1 - x / cx); P(x < tx ? '#ff7fb0' : '#ffd21f', x, y, 2, 2); }
+    else if (a < FLY + i.t * SLOW) { alive = true; P('#ffd21f', cx + i.dx * S, my + i.dy * S, 1, 1); }
     else if (!i.done) { i.done = alive = true; i.end = now; i.k = Math.random() * 8 | 0; flash[i.k] = now; count(i.t); }
     if (i.done && now - i.end < 260) { alive = true; const [x, y] = det[i.k]; for (let k = 1; k < 9; k++) P('#fff', cx + (x - cx) * k / 9 + (k % 2 ? S : -S), my + (y - my) * k / 9, 1, 1); }
   }
   c.font = `${w > 520 ? 20 : 17}px VT323, monospace`; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
   const lab = (s, x, y) => c.fillText(s, x, y);
-  c.textAlign = 'left'; lab('Erbium beam', 8, my + S * 8 + 14 + (w > 520 ? 0 : 30)); c.textAlign = 'center';
-  lab('Target', tx, my - S * 10); lab('Magnets', mx, my - S * 13); 
+  c.textAlign = 'left'; lab('Erbium beam', 8, my + S * 8 + 20 + (w > 520 ? 0 : 30)); c.textAlign = 'center';
+  lab('Target', Math.max(tx, 26), my - S * 10); lab('Magnets', (m0 + m1) / 2, my - S * 14);
+  lab(wide ? 'Unwanted fragments' : 'Unwanted', sx, my + reach + S * 4 + 16);
+  if (wide) { c.fillStyle = '#ffd21f'; lab('Terbium-164', (sx + cx - rad) / 2, my - S * 5); c.fillStyle = '#fff'; }
   c.textAlign = 'right'; lab(w > 520 ? 'Silicon stopper, ringed by gamma-ray detectors' : 'Silicon and gamma detectors', w - 10, h - 8);
   return alive;
 };
@@ -293,7 +310,9 @@ const loop = () => {
 const fire = n => {
   if (still.matches) { for (let i = 0; i < n; i++) count(draw()); report(); drawHist(); return; }
   const now = performance.now(), gap = n > 10 ? 18 : 110;
-  for (let i = 0; i < n; i++) ions.push({ t0: now + i * gap, t: draw(), dx: (Math.random() - .5) * 6, dy: (Math.random() - .5) * 8 });
+  for (let i = 0; i < n; i++) ions.push({ t0: now + i * gap, t: draw(), dx: (Math.random() - .5) * 6, dy: (Math.random() - .5) * 8,
+    junk: Array.from({ length: n > 10 ? 2 : 3 }, (_, m) => ({ s: (i + m) % 2 ? 1 : -1, k: .45 + Math.random() * .55, v: .9 + Math.random() * .1,
+      dy: (Math.random() - .5) * 2, c: ['#6fb7ff', '#cfcdd6', '#b79bff'][Math.random() * 3 | 0] })) });
   report();
   if (!raf) raf = requestAnimationFrame(loop);
 };
